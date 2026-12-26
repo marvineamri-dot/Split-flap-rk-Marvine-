@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRAFIC APPELS SALON • Split-Flap Display</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Roboto+Condensed:wght@500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-frame: #111111;
+            --bg-bezel: #1b1b1b;
+            --bg-slot: #0a0a0a;
+            --flap-top: linear-gradient(180deg, #242424 0%, #161616 100%);
+            --flap-bottom: linear-gradient(180deg, #141414 0%, #0d0d0d 100%);
+            --flap-text: #f3f3f3;
+            --flap-border: #050505;
+            --split-line: rgba(0, 0, 0, 0.92);
+            --font-board: 'Oswald', 'Roboto Condensed', sans-serif;
+            --font-mono: 'Share Tech Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #09090b;
+            background-image:
+                radial-gradient(circle at 50% 0%, #1e1e22 0%, #09090b 65%);
+            color: #f3f4f6;
+            font-family: 'Roboto Condensed', sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        /* Industrial metallic board bezel */
+        .board-bezel {
+            background:
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(255,255,255,0.015) 0px,
+                    rgba(255,255,255,0.015) 1px,
+                    transparent 1px,
+                    transparent 3px
+                ),
+                linear-gradient(145deg, #262626 0%, #141414 45%, #0c0c0c 100%);
+            border: 3px solid #2e2e2e;
+            box-shadow:
+                0 25px 60px rgba(0, 0, 0, 0.9),
+                0 0 0 1px #000,
+                inset 0 2px 3px rgba(255,255,255,0.08),
+                inset 0 -3px 6px rgba(0,0,0,0.8);
+            border-radius: 14px;
+            width: 100%;
+            max-width: 1380px;
+            padding: 14px 16px 12px 16px;
+        }
+
+        .board-inner {
+            background: #0d0d0d;
+            border: 2px solid #050505;
+            border-radius: 8px;
+            box-shadow: inset 0 4px 14px rgba(0,0,0,0.95);
+            overflow-x: auto;
+        }
+
+        .board-content {
+            min-width: 980px;
+            padding: 10px 14px 12px 14px;
+        }
+
+        /* Header styling */
+        .board-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 6px 12px 6px;
+            border-bottom: 2px solid #232323;
+            margin-bottom: 8px;
+        }
+
+        .header-title {
+            font-family: var(--font-board);
+            font-size: clamp(1.35rem, 2.3vw, 2.15rem);
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: #f4f4f4;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.9);
+            line-height: 1;
+        }
+
+        /* Large Header Split-Flap Tiles for Rotating Cities */
+        .flap-char.header-tile {
+            width: 26px;
+            height: 44px;
+            border-radius: 3px;
+            border: 1.5px solid #050505;
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.08),
+                0 2px 5px rgba(0,0,0,0.9);
+        }
+
+        .flap-char.header-tile .half {
+            font-size: 31px;
+            line-height: 44px;
+            color: #f8fafc;
+        }
+
+        .phone-badge {
+            width: 44px;
+            height: 44px;
+            border: 2.5px solid #e5e5e5;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #141414;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.1);
+            flex-shrink: 0;
+        }
+
+        /* Column labels */
+        .col-grid {
+            display: grid;
+            grid-template-columns: 98px 235px 150px 155px 195px 1fr 78px;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .col-labels {
+            padding: 2px 4px 5px 4px;
+            font-size: 0.92rem;
+            color: #d4d4d8;
+            letter-spacing: 0.03em;
+            font-weight: 500;
+        }
+
+        /* Data Rows */
+        .board-row {
+            background: linear-gradient(180deg, #151515 0%, #0e0e0e 100%);
+            border-top: 1px solid #27272a;
+            border-bottom: 2px solid #050505;
+            border-radius: 4px;
+            padding: 5px 4px;
+            margin-bottom: 4px;
+            transition: background 0.2s ease;
+        }
+
+        .board-row:hover {
+            background: linear-gradient(180deg, #1b1b1d 0%, #121214 100%);
+        }
+
+        .board-row.featured-row {
+            background: linear-gradient(180deg, #19191b 0%, #101012 100%);
+            border-bottom: 2px solid #2a2a2e;
+            margin-bottom: 6px;
+        }
+
+        .board-row.total-row {
+            background: linear-gradient(180deg, #141416 0%, #09090b 100%);
+            border-top: 2px solid #303036;
+            margin-top: 6px;
+            margin-bottom: 0;
+            padding: 7px 4px;
+        }
+
+        /* Individual Split-Flap Character Tile */
+        .flap-group {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .flap-char {
+            position: relative;
+            width: 15.5px;
+            height: 29px;
+            background: #101010;
+            border-radius: 2px;
+            border: 1px solid #050505;
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.06),
+                0 1px 2px rgba(0,0,0,0.85);
+            perspective: 180px;
+            flex-shrink: 0;
+            user-select: none;
+        }
+
+        .flap-char.wide {
+            width: 17px;
+            height: 31px;
+        }
+
+        .flap-char .half {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 50%;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            font-family: var(--font-board);
+            font-weight: 700;
+            font-size: 21px;
+            line-height: 29px;
+            color: var(--flap-text);
+            backface-visibility: hidden;
+        }
+
+        .flap-char.wide .half {
+            font-size: 22px;
+            line-height: 31px;
+        }
+
+        .flap-char .top {
+            top: 0;
+            align-items: flex-start;
+            background: var(--flap-top);
+            border-radius: 2px 2px 0 0;
+            border-bottom: 1px solid var(--split-line);
+            transform-origin: 50% 100%;
+        }
+
+        .flap-char .bottom {
+            bottom: 0;
+            align-items: flex-end;
+            background: var(--flap-bottom);
+            border-radius: 0 0 2px 2px;
+            transform-origin: 50% 0%;
+        }
+
+        .flap-char .top::after,
+        .flap-char .bottom::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 1px;
+            pointer-events: none;
+        }
+
+        .flap-char .top::after {
+            bottom: 0;
+            background: rgba(0,0,0,0.75);
+        }
+
+        /* Animated folding flaps */
+        .flap-char .flip-top {
+            z-index: 4;
+            animation: flipTopAnim 0.085s ease-in forwards;
+        }
+
+        .flap-char .flip-bottom {
+            z-index: 3;
+            transform: rotateX(90deg);
+            animation: flipBottomAnim 0.085s 0.085s ease-out forwards;
+        }
+
+        @keyframes flipTopAnim {
+            0% { transform: rotateX(0deg); filter: brightness(1); }
+            100% { transform: rotateX(-90deg); filter: brightness(0.45); }
+        }
+
+        @keyframes flipBottomAnim {
+            0% { transform: rotateX(90deg); filter: brightness(0.5); }
+            100% { transform: rotateX(0deg); filter: brightness(1); }
+        }
+
+        /* Status Recessed Box (fixed closing brace) */
+        .status-box {
+            background: linear-gradient(180deg, #0b0b0b 0%, #161618 100%);
+            border: 1px solid #2b2b2f;
+            border-radius: 4px;
+            padding: 4px 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            color: #f4f4f5;
+            box-shadow: inset 0 1px 4px rgba(0,0,0,0.85);
+            min-height: 31px;
+        }
+
+        .status-box.featured {
+            background: linear-gradient(180deg, #101012 0%, #1a1a1d 100%);
+            border-color: #3f3f46;
+            color: #e4e4e7;
+        }
+
+        /* LED Indicators - Larger with Metallic Bezels & Blinking */
+        .led-pair {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: #08080a;
+            border: 1.5px solid #27272a;
+            border-radius: 6px;
+            padding: 6px 8px;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.95);
+        }
+
+        .led {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            position: relative;
+            border: 2px solid #27272a;
+            box-shadow: inset 0 0 2px rgba(255,255,255,0.3);
+        }
+
+        .led.green {
+            background: radial-gradient(circle at 35% 35%, #d1fae5 0%, #10b981 45%, #065f46 100%);
+            box-shadow: 0 0 14px rgba(16, 185, 129, 0.95), 0 0 4px #6ee7b7, inset 0 1px 2px rgba(255,255,255,0.6);
+            animation: ledBlinkGreen 1.2s ease-in-out infinite;
+        }
+
+        .led.orange {
+            background: radial-gradient(circle at 35% 35%, #fef3c7 0%, #f59e0b 45%, #92400e 100%);
+            box-shadow: 0 0 14px rgba(245, 158, 11, 0.95), 0 0 4px #fcd34d, inset 0 1px 2px rgba(255,255,255,0.6);
+            animation: ledBlinkOrange 1.6s ease-in-out infinite;
+        }
+
+        .led.red {
+            background: radial-gradient(circle at 35% 35%, #fee2e2 0%, #ef4444 45%, #7f1d1d 100%);
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.95), 0 0 4px #fca5a5, inset 0 1px 2px rgba(255,255,255,0.6);
+            animation: ledBlinkRed 0.9s ease-in-out infinite;
+        }
+
+        .led.off {
+            background: radial-gradient(circle at 35% 35%, #3f3f46 0%, #18181b 100%);
+            box-shadow: none;
+            animation: none;
+        }
+
+        @keyframes ledBlinkGreen {
+            0%, 100% { opacity: 1; transform: scale(1); filter: brightness(1.2); }
+            50% { opacity: 0.25; transform: scale(0.92); filter: brightness(0.5); }
+        }
+
+        @keyframes ledBlinkOrange {
+            0%, 100% { opacity: 1; transform: scale(1); filter: brightness(1.2); }
+            50% { opacity: 0.22; transform: scale(0.92); filter: brightness(0.5); }
+        }
+
+        @keyframes ledBlinkRed {
+            0%, 100% { opacity: 1; transform: scale(1.06); filter: brightness(1.3); }
+            50% { opacity: 0.2; transform: scale(0.9); filter: brightness(0.45); }
+        }
+
+        .pulse-red {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fee2e2 0%, #ef4444 50%, #7f1d1d 100%);
+            border: 2px solid #3f3f46;
+            box-shadow: 0 0 14px rgba(239, 68, 68, 0.95);
+            flex-shrink: 0;
+            animation: pulseDot 1.0s ease-in-out infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(0.82); opacity: 0.4; }
+        }
+
+        .watermark {
+            font-size: 0.7rem;
+            color: #a1a1aa;
+            letter-spacing: 0.04em;
+            margin-top: 6px;
+            padding-left: 4px;
+            font-family: 'Roboto Condensed', sans-serif;
+        }
+
+        /* Control Panel */
+        .control-bar {
+            width: 100%;
+            max-width: 1380px;
+            margin-top: 14px;
+            background: #141416;
+            border: 1px solid #27272a;
+            border-radius: 10px;
+            padding: 10px 14px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+        }
+
+        .btn-ctrl {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 13px;
+            border-radius: 7px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            transition: all 0.15s ease;
+            border: 1px solid #3f3f46;
+            background: #202024;
+            color: #f4f4f5;
+            cursor: pointer;
+        }
+
+        .btn-ctrl:hover {
+            background: #2c2c32;
+            border-color: #52525b;
+        }
+
+        .btn-ctrl.active-live {
+            background: #065f46;
+            border-color: #10b981;
+            color: #ecfdf5;
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Main Split-Flap Display Board -->
+    <div id="boardContainer" class="board-bezel">
+        <div class="board-inner">
+            <div class="board-content">
+
+                <!-- Header Bar -->
+                <header class="board-header">
+                    <div class="flex items-center gap-4">
+                        <div class="phone-badge">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f4f4f5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" fill="#f4f4f5" fill-opacity="0.15"/>
+                                <path d="M14.05 2a9 9 0 0 1 8 7.94"/>
+                                <path d="M14.05 6A5 5 0 0 1 18 10"/>
+                            </svg>
+                        </div>
+                        <div id="headerCityDisplay" class="flap-group" aria-label="Ville en cours"></div>
+                    </div>
+
+                    <div class="flex items-center gap-4">
+                        <h2 class="header-title flex items-center gap-2">
+                            <span>INCOMING CALLS</span>
+                            <span class="text-zinc-400">•</span>
+                            <span>EN DIRECT</span>
+                        </h2>
+                        <div class="phone-badge">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f4f4f5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" fill="#f4f4f5" fill-opacity="0.15"/>
+                                <path d="M14.05 2a9 9 0 0 1 8 7.94"/>
+                                <path d="M14.05 6A5 5 0 0 1 18 10"/>
+                            </svg>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Column Labels -->
+                <div class="col-grid col-labels">
+                    <div>heure</div>
+                    <div>appelant / nom</div>
+                    <div>réseau</div>
+                    <div>ligne</div>
+                    <div>appels</div>
+                    <div>statut / remarques</div>
+                    <div class="text-center">signal</div>
+                </div>
+
+                <!-- Dynamic Rows Container -->
+                <div id="rowsContainer"></div>
+
+                <!-- Total Footer Row -->
+                <div id="totalRow" class="board-row total-row col-grid"></div>
+
+            </div>
+        </div>
+
+        <!-- Bottom Watermark -->
+        <div class="flex items-center justify-between">
+            <div class="watermark">xafori ® online</div>
+            <div id="liveBadge" class="text-xs font-mono text-zinc-500 flex items-center gap-2 pr-1 pt-1">
+                <span class="w-2 h-2 rounded-full bg-zinc-600 inline-block" id="liveIndicatorDot"></span>
+                <span id="liveStatusText">MODE MANUEL</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Control Toolbar -->
+    <div class="control-bar flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+            <button id="btnLive" class="btn-ctrl" onclick="toggleLiveMode()">
+                <span class="w-2 h-2 rounded-full bg-zinc-400" id="btnLiveDot"></span>
+                Mode Direct : OFF
+            </button>
+            <button class="btn-ctrl" onclick="nextHeaderCity()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+                Ville suivante
+            </button>
+            <button class="btn-ctrl" onclick="openEditModal()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Ajouter / Modifier
+            </button>
+            <button class="btn-ctrl" onclick="flipAllWave()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                Tout rafraîchir
+            </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+            <button id="btnSound" class="btn-ctrl" onclick="toggleSound()">
+                <svg id="soundIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                Son : OFF
+            </button>
+            <button class="btn-ctrl" onclick="toggleFullscreen()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                Plein écran
+            </button>
+        </div>
+    </div>
+
+    <!-- Edit / Add Modal -->
+    <div id="editModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-[#18181b] border border-zinc-700 rounded-xl w-full max-w-lg shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-3.5 border-b border-zinc-800 bg-[#121214]">
+                <h3 class="text-base font-bold tracking-wider uppercase text-white">Ajouter ou Mettre à jour une ligne</h3>
+                <button onclick="closeEditModal()" class="text-zinc-400 hover:text-white text-xl leading-none">&times;</button>
+            </div>
+            <form id="rowForm" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs uppercase tracking-wider text-zinc-400 mb-1">Choisir une ligne existante ou nouvelle</label>
+                    <select id="selectRowIndex" onchange="populateForm()" class="w-full bg-[#0f0f11] border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                        <option value="new">+ Nouvelle ligne</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-zinc-400 mb-1">Heure (ex: 08:40)</label>
+                        <input id="inputTime" type="text" maxlength="5" required class="w-full bg-[#0f0f11] border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white font-mono uppercase focus:outline-none focus:border-emerald-500" placeholder="08:40">
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-zinc-400 mb-1">Appelant / Nom</label>
+                        <input id="inputCity" type="text" maxlength="12" required class="w-full bg-[#0f0f11] border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white uppercase focus:outline-none focus:border-emerald-500" placeholder="PATRICK M.">
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-zinc-400 mb-1">Réseau</label>
+                        <select id="inputNetwork" class="w-full bg-[#0f0f11] border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white uppercase focus:outline-none focus:border-emerald-500">
+                            <option value="VODACOM">VODACOM</option>
+                            <option value="AIRTEL">AIRTEL</option>
+                            <option value="ORANGE">ORANGE</option>
+                            <option value="AFRICELL">AFRICELL</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-zinc-400 mb-1">Ligne / Poste</label>
+                        <input id="inputLine" type="text" maxlength="8" required class="w-full bg-[#0f0f11] border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white uppercase focus:outline-none focus:border-emerald-500" placeholder="LINE 10">
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-zinc-400 mb-1">Nb. Appels</label>
+                        <input id="inputCalls" type="number" min="0" max="999" required class="w-full bg-[#0f0f11] border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-emerald-500" placeholder="42">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-zinc-400 mb-1">Statut / Remarque</label>
+                        <select id="inputStatus" class="w-full bg-[#0f0f11] border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white uppercase focus:outline-none focus:border-emerald-500">
+                            <option value="EN LIGNE - ACTIF">EN LIGNE - ACTIF</option>
+                            <option value="EN COURS">EN COURS</option>
+                            <option value="EN ATTENTE / QUEUE">EN ATTENTE / QUEUE</option>
+                            <option value="EN LIGNE">EN LIGNE</option>
+                            <option value="TRAFIC INTENSE">TRAFIC INTENSE</option>
+                            <option value="TRAFIC EN HAUSSE">TRAFIC EN HAUSSE</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-zinc-400 mb-1">LEDs (Droite)</label>
+                        <select id="inputLeds" class="w-full bg-[#0f0f11] border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                            <option value="green,orange">Vert + Orange</option>
+                            <option value="green,off">Vert uniquement</option>
+                            <option value="red,orange">Rouge + Orange</option>
+                            <option value="orange,off">Orange uniquement</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-zinc-800">
+                    <button type="button" onclick="closeEditModal()" class="btn-ctrl">Annuler</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg text-sm font-bold uppercase tracking-wider bg-emerald-600 hover:bg-emerald-500 text-white transition">Appliquer &amp; Flip</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Character set for mechanical split-flap drum
+        const CHARS = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:.-/";
+
+        // Rotating Header Cities (starts strictly with Kinshasa, Lubumbashi, Kolwezi)
+        const HEADER_CITIES = [
+            "KINSHASA",
+            "LUBUMBASHI",
+            "KOLWEZI",
+            "GOMA",
+            "BUKAVU",
+            "KISANGANI",
+            "MATADI",
+            "MBANDAKA",
+            "LIKASI"
+        ];
+
+        // Congolese callers list linked to each city (9 callers per city to match the 9 rows)
+        const CALLERS_BY_CITY = {
+            "KINSHASA":   ["PATRICK M.", "DIVINE K.", "GLOIRE I.", "GRACE M.", "CHRISTIAN T", "ESTHER B.", "JUNIOR N.", "SARAH L.", "KEVIN K."],
+            "LUBUMBASHI": ["CEDRIC K.", "MIRIAM N.", "JOEL M.", "BLESSING T.", "HERITIER K.", "RUTH L.", "FABRICE B.", "NADEGE M.", "BONHEUR K."],
+            "KOLWEZI":    ["ERIC K.", "BENEDICTE M", "DANNY T.", "PRISCA L.", "YANICK N.", "DORCAS B.", "SAMUEL K.", "CHARLOTTE M", "DIEUDONNE K"],
+            "GOMA":       ["ARCHANGE B.", "FIDELE N.", "AIME K.", "REBECCA M.", "JONATHAN L.", "SOLANGE T.", "MOISE B.", "EMMANUEL K.", "NOELLA M."],
+            "BUKAVU":     ["PACIFIQUE M", "JUSTINE K.", "PASCAL B.", "MARIE N.", "THierry L.", "CLAUDE T.", "CHANCE K.", "DELPHIN M.", "ALINE B."],
+            "KISANGANI":  ["TRESOR L.", "SYLVIE K.", "MICHEL M.", "ROSETTE B.", "SERGE N.", "BLANDINE T.", "GAEL K.", "VIVIANE M.", "BLAISE L."],
+            "MATADI":     ["LIONEL M.", "CARINE K.", "BRUNO N.", "BRIGITTE B.", "ARNAUD L.", "NAOMIE T.", "GUY K.", "GLORIA M.", "OLIVIER B."],
+            "MBANDAKA":   ["FREDDY K.", "TATIANA M.", "HUGUES N.", "VERONIQUE L", "ROGER B.", "MERVEILLE T", "DIDIER K.", "FLORE M.", "LANDRY N."],
+            "LIKASI":     ["ISRAEL K.", "DEBORAH M.", "KAKUDJI T.", "EXAUCE L.", "JEMIMA B.", "NATHAN N.", "ESTHER K.", "CHRIS M.", "GEDEON B."]
+        };
+
+        let currentCityIndex = 0;
+
+        // Web Audio API synthesizer for mechanical split-flap click/clack
+        let audioCtx = null;
+        let soundEnabled = false;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playFlapClick() {
+            if (!soundEnabled || !audioCtx) return;
+            try {
+                const now = audioCtx.currentTime;
+                const bufferSize = audioCtx.sampleRate * 0.014;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+                }
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 1400 + Math.random() * 600;
+                filter.Q.value = 2.0;
+
+                const gain = audioCtx.createGain();
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.014);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioCtx.destination);
+                noise.start(now);
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            if (soundEnabled) initAudio();
+            const btn = document.getElementById('btnSound');
+            if (soundEnabled) {
+                btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg> Son : ON`;
+                btn.classList.add('border-emerald-500', 'text-emerald-400');
+                playFlapClick();
+            } else {
+                btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg> Son : OFF`;
+                btn.classList.remove('border-emerald-500', 'text-emerald-400');
+            }
+        }
+
+        // Inline SVG DRC Flag
+        const DRC_FLAG_SVG = `
+            <svg class="ml-1.5 rounded-[2px] shadow-sm flex-shrink-0" width="24" height="17" viewBox="0 0 24 17" xmlns="http://www.w3.org/2000/svg">
+                <rect width="24" height="17" fill="#007FFF"/>
+                <polygon points="0,17 24,0 24,4.2 4.2,17" fill="#F7D618"/>
+                <polygon points="0,17 24,0 24,2.8 2.8,17" fill="#CE1021"/>
+                <polygon points="4.5,2.2 5.2,4.3 7.4,4.3 5.6,5.6 6.3,7.7 4.5,6.4 2.7,7.7 3.4,5.6 1.6,4.3 3.8,4.3" fill="#F7D618"/>
+            </svg>
+        `;
+
+        // Small Phone Icon for Status boxes
+        const STATUS_PHONE_SVG = `
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="#f4f4f5" class="flex-shrink-0">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+        `;
+
+        // Initial dataset
+        let rowsData = [
+            { time: "08:15", city: "PATRICK M.", flag: true, network: "VODACOM", line: "POSTE", calls: 91, isFeatured: true, status: "STATUT / REMARQUES", icon: false, leds: ["green", "orange"] },
+            { time: "08:17", city: "DIVINE K.", flag: false, network: "AIRTEL", line: "LINE 1", calls: 142, status: "EN LIGNE - ACTIF", icon: true, leds: ["green", "orange"] },
+            { time: "08:17", city: "GLOIRE I.", flag: false, network: "ORANGE", line: "LINE 2", calls: 118, status: "EN LIGNE - ACTIF", icon: true, leds: ["green", "orange"] },
+            { time: "08:22", city: "GRACE M.", flag: false, network: "AFRICELL", line: "LINE 4", calls: 87, status: "EN COURS", icon: true, leds: ["green", "orange"] },
+            { time: "08:24", city: "CHRISTIAN T", flag: false, network: "VODACOM", line: "LINE 5", calls: 63, status: "EN ATTENTE / QUEUE", icon: false, leds: ["green", "orange"] },
+            { time: "08:26", city: "ESTHER B.", flag: false, network: "AIRTEL", line: "LINE 6", calls: 52, status: "EN ATTENTE / QUEUE", icon: false, leds: ["green", "orange"] },
+            { time: "08:28", city: "JUNIOR N.", flag: false, network: "ORANGE", line: "LINE 7", calls: 45, status: "EN LIGNE", icon: true, leds: ["green", "orange"] },
+            { time: "08:31", city: "SARAH L.", flag: false, network: "VODACOM", line: "LINE 8", calls: 38, status: "TRAFIC INTENSE", icon: false, leds: ["red", "orange"] },
+            { time: "08:35", city: "KEVIN K.", flag: false, network: "AIRTEL", line: "LINE 9", calls: 29, status: "TRAFIC EN HAUSSE", icon: false, leds: ["green", "orange"] }
+        ];
+
+        function pad(str, len, alignRight = false) {
+            const s = String(str || '').toUpperCase().slice(0, len);
+            return alignRight ? s.padStart(len, ' ') : s.padEnd(len, ' ');
+        }
+
+        function createFlapChar(char, sizeClass = '') {
+            const el = document.createElement('div');
+            el.className = 'flap-char' + (sizeClass ? ' ' + sizeClass : '');
+            el.dataset.char = char;
+
+            const top = document.createElement('div');
+            top.className = 'half top';
+            top.textContent = char;
+
+            const bottom = document.createElement('div');
+            bottom.className = 'half bottom';
+            bottom.textContent = char;
+
+            el.appendChild(top);
+            el.appendChild(bottom);
+            return el;
+        }
+
+        function animateFlapTile(el, targetChar, delayMs = 0, forceSteps = 0) {
+            targetChar = (targetChar || ' ').toUpperCase();
+            if (!CHARS.includes(targetChar)) targetChar = ' ';
+            const currentChar = el.dataset.char || ' ';
+
+            if (currentChar === targetChar && forceSteps === 0) return;
+
+            setTimeout(() => {
+                let steps = forceSteps > 0 ? forceSteps : 6 + Math.floor(Math.random() * 6);
+                let step = 0;
+
+                const doStep = () => {
+                    step++;
+                    const prevChar = el.dataset.char || ' ';
+                    const nextChar = step >= steps
+                        ? targetChar
+                        : CHARS[Math.floor(Math.random() * CHARS.length)];
+
+                    el.dataset.char = nextChar;
+
+                    const staticTop = el.querySelector('.half.top:not(.flip-top)');
+                    const staticBottom = el.querySelector('.half.bottom:not(.flip-bottom)');
+                    if (staticTop) staticTop.textContent = nextChar;
+                    if (staticBottom) staticBottom.textContent = prevChar;
+
+                    el.querySelectorAll('.flip-top, .flip-bottom').forEach(n => n.remove());
+
+                    const flipTop = document.createElement('div');
+                    flipTop.className = 'half top flip-top';
+                    flipTop.textContent = prevChar;
+
+                    const flipBottom = document.createElement('div');
+                    flipBottom.className = 'half bottom flip-bottom';
+                    flipBottom.textContent = nextChar;
+
+                    el.appendChild(flipTop);
+                    el.appendChild(flipBottom);
+
+                    if (step % 2 === 0 || step === steps) {
+                        playFlapClick();
+                    }
+
+                    setTimeout(() => {
+                        if (staticBottom) staticBottom.textContent = nextChar;
+                        flipTop.remove();
+                        flipBottom.remove();
+                        if (step < steps) {
+                            doStep();
+                        }
+                    }, 110);
+                };
+
+                doStep();
+            }, delayMs);
+        }
+
+        function createFlapGroup(text, length, alignRight = false, sizeClass = '') {
+            const group = document.createElement('div');
+            group.className = 'flap-group';
+            const padded = pad(text, length, alignRight);
+            for (let i = 0; i < padded.length; i++) {
+                group.appendChild(createFlapChar(padded[i], sizeClass));
+            }
+            return group;
+        }
+
+        function renderHeaderCity() {
+            const headerEl = document.getElementById('headerCityDisplay');
+            if (!headerEl) return;
+            headerEl.innerHTML = '';
+            const initialCity = HEADER_CITIES[currentCityIndex];
+            const padded = pad(initialCity, 12, false);
+            for (let i = 0; i < padded.length; i++) {
+                headerEl.appendChild(createFlapChar(padded[i], 'header-tile'));
+            }
+        }
+
+        // Rotate Header City AND automatically update all caller names on the board
+        function nextHeaderCity() {
+            currentCityIndex = (currentCityIndex + 1) % HEADER_CITIES.length;
+            const city = HEADER_CITIES[currentCityIndex];
+            const headerEl = document.getElementById('headerCityDisplay');
+            if (headerEl) {
+                updateFlapGroup(headerEl, city, 12, false, true);
+            }
+
+            // Update callers corresponding to the new city
+            const callers = CALLERS_BY_CITY[city] || [];
+            rowsData.forEach((row, idx) => {
+                if (callers[idx]) {
+                    row.city = callers[idx];
+                    const rowEl = document.getElementById(`row-${idx}`);
+                    if (rowEl) {
+                        const cityGroup = rowEl.querySelector('[data-field="city"]');
+                        if (cityGroup) {
+                            const cityLen = row.flag ? 10 : 11;
+                            setTimeout(() => {
+                                updateFlapGroup(cityGroup, row.city, cityLen, false, true);
+                            }, idx * 65);
+                        }
+                    }
+                }
+            });
+        }
+
+        // Advance time string by 1 minute continuously (HH:MM)
+        function incrementMinute(timeStr) {
+            const parts = (timeStr || '08:00').split(':');
+            let h = parseInt(parts[0], 10);
+            let m = parseInt(parts[1], 10);
+            if (isNaN(h)) h = 8;
+            if (isNaN(m)) m = 0;
+            m += 1;
+            if (m >= 60) {
+                m = 0;
+                h = (h + 1) % 24;
+            }
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        }
+
+        function startMinutesRotation() {
+            setInterval(() => {
+                rowsData.forEach((row, idx) => {
+                    row.time = incrementMinute(row.time);
+                    const rowEl = document.getElementById(`row-${idx}`);
+                    if (rowEl) {
+                        const timeGroup = rowEl.querySelector('[data-field="time"]');
+                        if (timeGroup) {
+                            updateFlapGroup(timeGroup, row.time, 5, false, false);
+                        }
+                    }
+                });
+            }, 1200);
+        }
+
+        function updateFlapGroup(group, text, length, alignRight = false, forceWave = false) {
+            const padded = pad(text, length, alignRight);
+            const tiles = group.querySelectorAll('.flap-char');
+            tiles.forEach((tile, idx) => {
+                const target = padded[idx] || ' ';
+                if (forceWave) {
+                    animateFlapTile(tile, target, idx * 25, 5);
+                } else {
+                    animateFlapTile(tile, target, idx * 20, 0);
+                }
+            });
+        }
+
+        // Render LED indicator pair with staggered automatic blinking
+        function createLedPair(leds) {
+            const pair = document.createElement('div');
+            pair.className = 'led-pair';
+            if (!leds || leds.length === 0) {
+                pair.style.visibility = 'hidden';
+                return pair;
+            }
+            leds.forEach((color, idx) => {
+                const led = document.createElement('div');
+                led.className = `led ${color}`;
+                // Stagger animation delay so they blink organically
+                led.style.animationDelay = `${(Math.random() * 0.8 + idx * 0.25).toFixed(2)}s`;
+                pair.appendChild(led);
+            });
+            return pair;
+        }
+
+        // Automatically cycle LED colors slightly to simulate live signal changes
+        function startAutoLedCycle() {
+            const palettes = [
+                ["green", "orange"],
+                ["green", "green"],
+                ["red", "orange"],
+                ["orange", "red"],
+                ["green", "red"]
+            ];
+            setInterval(() => {
+                const randomIdx = Math.floor(Math.random() * rowsData.length);
+                const row = rowsData[randomIdx];
+                if (row.leds && row.leds.length > 0) {
+                    row.leds = palettes[Math.floor(Math.random() * palettes.length)];
+                    const rowEl = document.getElementById(`row-${randomIdx}`);
+                    if (rowEl) {
+                        const oldLeds = rowEl.querySelector('[data-field="leds"]');
+                        if (oldLeds) {
+                            const newLeds = createLedPair(row.leds);
+                            newLeds.dataset.field = 'leds';
+                            oldLeds.replaceWith(newLeds);
+                        }
+                    }
+                }
+            }, 2200);
+        }
+
+        function calculateTotalCalls() {
+            return rowsData.reduce((sum, r) => sum + (parseInt(r.calls, 10) || 0), 0);
+        }
+
+        function renderBoard() {
+            const container = document.getElementById('rowsContainer');
+            container.innerHTML = '';
+
+            rowsData.forEach((row, index) => {
+                const rowEl = document.createElement('div');
+                rowEl.className = 'board-row col-grid' + (row.isFeatured ? ' featured-row' : '');
+                rowEl.id = `row-${index}`;
+
+                const timeCell = createFlapGroup(row.time, 5, false, row.isFeatured ? 'wide' : '');
+                timeCell.dataset.field = 'time';
+
+                const cityWrap = document.createElement('div');
+                cityWrap.className = 'flex items-center';
+                const cityTextLen = row.flag ? 10 : 11;
+                const cityCell = createFlapGroup(row.city, cityTextLen, false, row.isFeatured ? 'wide' : '');
+                cityCell.dataset.field = 'city';
+                cityWrap.appendChild(cityCell);
+                if (row.flag) {
+                    cityWrap.insertAdjacentHTML('beforeend', DRC_FLAG_SVG);
+                }
+
+                const netCell = createFlapGroup(row.network, 8, false, row.isFeatured ? 'wide' : '');
+                netCell.dataset.field = 'network';
+
+                const lineCell = createFlapGroup(row.line, 8, false, row.isFeatured ? 'wide' : '');
+                lineCell.dataset.field = 'line';
+
+                const callsLabel = row.isFeatured ? 'APPELS' : `${row.calls} APPELS`;
+                const callsCell = createFlapGroup(callsLabel, 10, !row.isFeatured, row.isFeatured ? 'wide' : '');
+                callsCell.dataset.field = 'calls';
+
+                const statusBox = document.createElement('div');
+                statusBox.className = 'status-box' + (row.isFeatured ? ' featured' : '');
+                statusBox.dataset.field = 'status';
+                statusBox.innerHTML = `${row.icon ? STATUS_PHONE_SVG : ''}<span>${row.status}</span>`;
+
+                const ledsEl = createLedPair(row.leds);
+                ledsEl.dataset.field = 'leds';
+
+                rowEl.appendChild(timeCell);
+                rowEl.appendChild(cityWrap);
+                rowEl.appendChild(netCell);
+                rowEl.appendChild(lineCell);
+                rowEl.appendChild(callsCell);
+                rowEl.appendChild(statusBox);
+                rowEl.appendChild(ledsEl);
+
+                container.appendChild(rowEl);
+            });
+
+            renderTotalRow();
+        }
+
+        function renderTotalRow() {
+            const totalRowEl = document.getElementById('totalRow');
+            totalRowEl.innerHTML = '';
+
+            const totalCalls = calculateTotalCalls();
+            const lineCount = rowsData.length + 1;
+
+            const tLabel = createFlapGroup('TOTAL', 5, false, 'wide');
+            const tCities = createFlapGroup('TOUS APPELANTS', 14, false, 'wide');
+            const tNet = createFlapGroup('RDC', 8, false, 'wide');
+            const tLines = createFlapGroup(`${lineCount} LIGNES`, 9, false, 'wide');
+            const tCalls = createFlapGroup(`${totalCalls} APPELS`, 10, true, 'wide');
+            tCalls.id = 'totalCallsFlaps';
+
+            const statusBox = document.createElement('div');
+            statusBox.className = 'status-box featured flex items-center gap-2.5';
+            statusBox.innerHTML = `
+                <div class="pulse-red"></div>
+                <div class="leading-tight text-xs tracking-wider font-bold text-white">
+                    <div>SALON COMPLET /</div>
+                    <div>TRAFIC RECORD</div>
+                </div>
+            `;
+
+            const ledsEl = createLedPair(['red', 'orange']);
+
+            totalRowEl.appendChild(tLabel);
+            totalRowEl.appendChild(tCities);
+            totalRowEl.appendChild(tNet);
+            totalRowEl.appendChild(tLines);
+            totalRowEl.appendChild(tCalls);
+            totalRowEl.appendChild(statusBox);
+            totalRowEl.appendChild(ledsEl);
+        }
+
+        function updateRowUI(index) {
+            const row = rowsData[index];
+            const rowEl = document.getElementById(`row-${index}`);
+            if (!rowEl) return;
+
+            updateFlapGroup(rowEl.querySelector('[data-field="time"]'), row.time, 5, false);
+            const cityLen = row.flag ? 10 : 11;
+            updateFlapGroup(rowEl.querySelector('[data-field="city"]'), row.city, cityLen, false);
+            updateFlapGroup(rowEl.querySelector('[data-field="network"]'), row.network, 8, false);
+            updateFlapGroup(rowEl.querySelector('[data-field="line"]'), row.line, 8, false);
+
+            const callsLabel = row.isFeatured ? 'APPELS' : `${row.calls} APPELS`;
+            updateFlapGroup(rowEl.querySelector('[data-field="calls"]'), callsLabel, 10, !row.isFeatured);
+
+            const statusBox = rowEl.querySelector('[data-field="status"]');
+            if (statusBox) {
+                statusBox.innerHTML = `${row.icon ? STATUS_PHONE_SVG : ''}<span>${row.status}</span>`;
+            }
+
+            const oldLeds = rowEl.querySelector('[data-field="leds"]');
+            if (oldLeds) {
+                const newLeds = createLedPair(row.leds);
+                newLeds.dataset.field = 'leds';
+                oldLeds.replaceWith(newLeds);
+            }
+
+            const totalFlaps = document.getElementById('totalCallsFlaps');
+            if (totalFlaps) {
+                updateFlapGroup(totalFlaps, `${calculateTotalCalls()} APPELS`, 10, true);
+            }
+        }
+
+        function flipAllWave() {
+            if (soundEnabled) initAudio();
+            rowsData.forEach((row, idx) => {
+                const rowEl = document.getElementById(`row-${idx}`);
+                if (!rowEl) return;
+                setTimeout(() => {
+                    updateFlapGroup(rowEl.querySelector('[data-field="time"]'), row.time, 5, false, true);
+                    const cityLen = row.flag ? 10 : 11;
+                    updateFlapGroup(rowEl.querySelector('[data-field="city"]'), row.city, cityLen, false, true);
+                    updateFlapGroup(rowEl.querySelector('[data-field="network"]'), row.network, 8, false, true);
+                    updateFlapGroup(rowEl.querySelector('[data-field="line"]'), row.line, 8, false, true);
+                    const callsLabel = row.isFeatured ? 'APPELS' : `${row.calls} APPELS`;
+                    updateFlapGroup(rowEl.querySelector('[data-field="calls"]'), callsLabel, 10, !row.isFeatured, true);
+                }, idx * 80);
+            });
+            setTimeout(() => {
+                const totalFlaps = document.getElementById('totalCallsFlaps');
+                if (totalFlaps) {
+                    updateFlapGroup(totalFlaps, `${calculateTotalCalls()} APPELS`, 10, true, true);
+                }
+            }, rowsData.length * 80);
+        }
+
+        let liveInterval = null;
+        const STATUSES = [
+            { text: "EN LIGNE - ACTIF", icon: true },
+            { text: "EN COURS", icon: true },
+            { text: "EN ATTENTE / QUEUE", icon: false },
+            { text: "EN LIGNE", icon: true },
+            { text: "TRAFIC INTENSE", icon: false },
+            { text: "TRAFIC EN HAUSSE", icon: false }
+        ];
+
+        function formatCurrentTime() {
+            const now = new Date();
+            const h = String(now.getHours()).padStart(2, '0');
+            const m = String(now.getMinutes()).padStart(2, '0');
+            return `${h}:${m}`;
+        }
+
+        function simulateLiveTick() {
+            const idx = 1 + Math.floor(Math.random() * (rowsData.length - 1));
+            const row = rowsData[idx];
+            row.calls += 1 + Math.floor(Math.random() * 4);
+            row.time = formatCurrentTime();
+            if (Math.random() > 0.5) {
+                const st = STATUSES[Math.floor(Math.random() * STATUSES.length)];
+                row.status = st.text;
+                row.icon = st.icon;
+            }
+            updateRowUI(idx);
+        }
+
+        function toggleLiveMode() {
+            const btn = document.getElementById('btnLive');
+            const liveDot = document.getElementById('liveIndicatorDot');
+            const liveText = document.getElementById('liveStatusText');
+
+            if (liveInterval) {
+                clearInterval(liveInterval);
+                liveInterval = null;
+                btn.classList.remove('active-live');
+                btn.innerHTML = `<span class="w-2 h-2 rounded-full bg-zinc-400" id="btnLiveDot"></span> Mode Direct : OFF`;
+                liveDot.className = 'w-2 h-2 rounded-full bg-zinc-600 inline-block';
+                liveText.textContent = 'MODE MANUEL';
+            } else {
+                simulateLiveTick();
+                liveInterval = setInterval(simulateLiveTick, 3500);
+                btn.classList.add('active-live');
+                btn.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse" id="btnLiveDot"></span> Mode Direct : ON`;
+                liveDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse inline-block';
+                liveText.textContent = 'EN DIRECT • AUTO';
+            }
+        }
+
+        function toggleFullscreen() {
+            const el = document.getElementById('boardContainer');
+            if (!document.fullscreenElement) {
+                el.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        function openEditModal() {
+            const select = document.getElementById('selectRowIndex');
+            select.innerHTML = '<option value="new">+ Nouvelle ligne</option>';
+            rowsData.forEach((r, i) => {
+                if (!r.isFeatured) {
+                    const opt = document.createElement('option');
+                    opt.value = i;
+                    opt.textContent = `${r.line} — ${r.city} (${r.network})`;
+                    select.appendChild(opt);
+                }
+            });
+            populateForm();
+            document.getElementById('editModal').classList.remove('hidden');
+            document.getElementById('editModal').classList.add('flex');
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.add('hidden');
+            document.getElementById('editModal').classList.remove('flex');
+        }
+
+        function populateForm() {
+            const val = document.getElementById('selectRowIndex').value;
+            if (val === 'new') {
+                document.getElementById('inputTime').value = formatCurrentTime();
+                document.getElementById('inputCity').value = '';
+                document.getElementById('inputNetwork').value = 'VODACOM';
+                document.getElementById('inputLine').value = `LINE ${rowsData.length + 1}`;
+                document.getElementById('inputCalls').value = '15';
+                document.getElementById('inputStatus').value = 'EN LIGNE - ACTIF';
+                document.getElementById('inputLeds').value = 'green,orange';
+            } else {
+                const r = rowsData[parseInt(val, 10)];
+                document.getElementById('inputTime').value = r.time;
+                document.getElementById('inputCity').value = r.city;
+                document.getElementById('inputNetwork').value = r.network;
+                document.getElementById('inputLine').value = r.line;
+                document.getElementById('inputCalls').value = r.calls;
+                document.getElementById('inputStatus').value = r.status;
+                document.getElementById('inputLeds').value = r.leds.join(',');
+            }
+        }
+
+        document.getElementById('rowForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (soundEnabled) initAudio();
+
+            const val = document.getElementById('selectRowIndex').value;
+            const statusText = document.getElementById('inputStatus').value;
+            const showIcon = statusText.includes('EN LIGNE') || statusText.includes('EN COURS');
+            const newData = {
+                time: document.getElementById('inputTime').value.trim().toUpperCase(),
+                city: document.getElementById('inputCity').value.trim().toUpperCase(),
+                flag: false,
+                network: document.getElementById('inputNetwork').value,
+                line: document.getElementById('inputLine').value.trim().toUpperCase(),
+                calls: Math.max(0, parseInt(document.getElementById('inputCalls').value, 10) || 0),
+                status: statusText,
+                icon: showIcon,
+                leds: document.getElementById('inputLeds').value.split(',')
+            };
+
+            if (val === 'new') {
+                rowsData.push(newData);
+                renderBoard();
+            } else {
+                const idx = parseInt(val, 10);
+                rowsData[idx] = { ...rowsData[idx], ...newData };
+                updateRowUI(idx);
+            }
+
+            closeEditModal();
+        });
+
+        // Initialize board on load
+        window.onload = () => {
+            renderHeaderCity();
+            renderBoard();
+            // Automatically rotate header city + callers every 5 seconds
+            setInterval(nextHeaderCity, 5000);
+            // Continuously tick minutes forward without stopping
+            startMinutesRotation();
+            // Automatically cycle signal LED colors
+            startAutoLedCycle();
+        };
+    </script>
+</body>
+</html>
